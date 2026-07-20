@@ -1,0 +1,55 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  align?: 'left' | 'center';
+}
+
+const { eyebrow, title, description, align = 'left' } = Astro.props;
+---
+
+<header class:list={['section-heading', `section-heading--${align}`]}>
+  <p class="eyebrow">{eyebrow}</p>
+  <h2>{title}</h2>
+  {description && <p>{description}</p>}
+</header>
+
+<style>
+  .section-heading {
+    max-width: 780px;
+    margin-bottom: 42px;
+  }
+
+  .section-heading--center {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  h2 {
+    margin-bottom: 14px;
+    color: var(--navy);
+    font-size: 38px;
+    font-weight: 850;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  :global(.section--navy) h2 {
+    color: var(--cream);
+  }
+
+  :global(.section--navy) .section-heading > p:last-child {
+    color: #d7e4e8;
+  }
+
+  @media (max-width: 620px) {
+    h2 {
+      font-size: 30px;
+    }
+  }
+</style>
