@@ -15,9 +15,9 @@ DyComm-SAC 的出发点，是把通信拓扑本身视为一个需要学习的状
 
 对接收端智能体 `i` 和发送端智能体 `j`，关系评分写成：
 
-```text
-e_t^{ij} = f_score(h_t^i, h_t^j)
-```
+$$
+e_t^{ij} = f_{\mathrm{score}}\!\left(h_t^i, h_t^j\right)
+$$
 
 这里的方向是 `j -> i`。也就是说，问题不是“两个节点是否相似”，而是“在当前时刻，来自 j 的消息对 i 是否有用”。因此，关系矩阵天然可以是有向的。
 
@@ -25,21 +25,22 @@ e_t^{ij} = f_score(h_t^i, h_t^j)
 
 得到边分数后，为每个接收端分别保留分数最高的 `k` 个发送者：
 
-```text
-G_t^{ij} = 1,  当 j 属于接收端 i 的 Top-k 邻居
-```
+$$
+G_t^{ij} = \mathbb{1}\!\left[j \in \operatorname{TopK}_i(e_t)\right]
+$$
 
-按接收端选择的好处是每个智能体都获得明确的信息预算。固定 `k` 时，活跃边数量最多为 `N × k`，消息聚合规模因此可以写成 `O(Nk)`。
+按接收端选择的好处是每个智能体都获得明确的信息预算。固定 $k$ 时，活跃边数量最多为 $N \times k$，消息聚合规模因此可以写成 $O(Nk)$。
 
-这个结论有一个重要限制：如果关系评分仍然显式计算所有智能体对，评分阶段依然是 `Θ(N²)`。所以“活跃边是线性的”不能被扩大成“整个算法是线性复杂度”。
+这个结论有一个重要限制：如果关系评分仍然显式计算所有智能体对，评分阶段依然是 $\Theta(N^2)$。所以“活跃边是线性的”不能被扩大成“整个算法是线性复杂度”。
 
 ## 3. 为什么需要时间平滑
 
 若每个时刻独立选择 Top-k，微小的分数变化就可能让邻居集合频繁切换。DyComm-SAC 使用相邻时刻邻接矩阵的差异作为正则：
 
-```text
-L_smooth = λ ||G_t - G_{t-1}||²_F
-```
+$$
+\mathcal{L}_{\mathrm{smooth}}
+= \lambda \left\lVert G_t - G_{t-1}\right\rVert_F^2
+$$
 
 它约束的不是消息内容，而是拓扑变化速度。直观上，策略网络可以在相对稳定的邻居关系中更新 GRU 隐状态，减少“历史来自 A、当前突然来自 B”的抖动。
 
@@ -47,14 +48,16 @@ L_smooth = λ ||G_t - G_{t-1}||²_F
 
 选中邻居后，消息按注意力权重聚合：
 
-```text
-m_t^i = Σ_j α_t^{ij} W h_t^j
-h_t^i = GRU(h_{t-1}^i, [φ(o_t^i), m_t^i])
-```
+$$
+\begin{aligned}
+m_t^i &= \sum_j \alpha_t^{ij} W h_t^j, \\
+h_t^i &= \operatorname{GRU}\!\left(h_{t-1}^i,\,[\phi(o_t^i), m_t^i]\right).
+\end{aligned}
+$$
 
 动态图决定“谁能够发送”，图注意力决定“选中消息占多大权重”，GRU 则负责把当前消息与历史信息合并。
 
-![DyComm-SAC 在三个 MPE 任务上的学习曲线](/images/research/mpe-curves.png)
+[![DyComm-SAC 在三个 MPE 任务上的学习曲线](/images/research/mpe-curves.png)](/images/research/mpe-curves.png)
 
 当前论文快照中，DyComm-SAC 在三个 MPE 任务的记录均值分别为 `-72.18 ± 4.57`、`-26.91 ± 0.22` 和 `35.76 ± 1.19`。相对次优记录均值的差距为 `16.16`、`7.21` 和 `1.71`。
 

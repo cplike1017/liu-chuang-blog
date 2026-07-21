@@ -1,0 +1,18 @@
+---
+import katex from 'katex';
+
+interface Props {
+  expression: string;
+  display?: boolean;
+}
+
+const { expression, display = false } = Astro.props;
+const rendered = katex.renderToString(expression, {
+  displayMode: display,
+  output: 'htmlAndMathml',
+  strict: false,
+  throwOnError: false,
+});
+---
+
+<span class:list={['math-formula', { 'math-formula--display': display }]} set:html={rendered} />

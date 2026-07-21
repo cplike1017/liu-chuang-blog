@@ -11,8 +11,10 @@
   --muted: #5f7079;
   --green: #3c7a57;
   --line: #c5d0d4;
-  --font-sans: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", Arial, sans-serif;
-  --font-mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif;
+  --font-latin: "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
   --container: 1180px;
 }
 
@@ -40,6 +42,7 @@ body {
 img {
   display: block;
   max-width: 100%;
+  height: auto;
 }
 
 a {
@@ -85,6 +88,7 @@ select {
 .eyebrow {
   margin: 0 0 12px;
   color: var(--red);
+  font-family: var(--font-latin);
   font-size: 13px;
   font-weight: 800;
   line-height: 1.4;
@@ -107,6 +111,7 @@ h1,
 h2,
 h3,
 h4 {
+  font-family: var(--font-display);
   line-height: 1.25;
   letter-spacing: 0;
 }
@@ -115,7 +120,7 @@ h4 {
   margin-bottom: 22px;
   color: var(--navy);
   font-size: 52px;
-  font-weight: 850;
+  font-weight: 800;
 }
 
 .section--navy .display-title {
@@ -238,7 +243,7 @@ h4 {
   display: block;
   margin-bottom: 4px;
   color: var(--red);
-  font-family: Arial, sans-serif;
+  font-family: var(--font-latin);
   font-size: 30px;
   line-height: 1.2;
 }
@@ -268,7 +273,7 @@ h4 {
   margin-bottom: 20px;
   color: var(--navy);
   font-size: 48px;
-  font-weight: 850;
+  font-weight: 800;
 }
 
 .page-hero__aside {
@@ -371,8 +376,43 @@ h4 {
 }
 
 .prose img {
+  width: auto;
+  height: auto;
   margin: 30px 0 12px;
   border: 1px solid var(--line);
+  cursor: zoom-in;
+}
+
+.math-formula {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  color: inherit;
+  vertical-align: middle;
+}
+
+.math-formula--display {
+  display: flex;
+}
+
+.prose .math-inline {
+  color: var(--navy);
+  white-space: nowrap;
+}
+
+.prose .math-display {
+  margin: 26px 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  border-left: 4px solid var(--mist);
+  background: #eef3f4;
+  color: var(--navy);
+}
+
+.prose .math-display .katex-display {
+  margin: 0;
 }
 
 .skip-link {

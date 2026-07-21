@@ -1,7 +1,27 @@
 ---
 import { AlertTriangle, ArrowRight, CircleDot, GitBranch, Layers3, ShieldCheck } from 'lucide-astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import MathFormula from '../components/MathFormula.astro';
 import SectionHeading from '../components/SectionHeading.astro';
+
+const dycommEquations = [
+  {
+    label: '关系得分',
+    expression: String.raw`e_t^{ij} = f_{\mathrm{score}}\!\left(h_t^i, h_t^j\right)`,
+  },
+  {
+    label: '接收端选边',
+    expression: String.raw`G_t^{ij} = \mathbb{1}\!\left[j \in \operatorname{TopK}_i(e_t)\right]`,
+  },
+  {
+    label: '时间平滑',
+    expression: String.raw`\mathcal{L}_{\mathrm{smooth}} = \lambda \left\lVert G_t - G_{t-1}\right\rVert_F^2`,
+  },
+  {
+    label: '联合目标',
+    expression: String.raw`\mathcal{L} = \mathcal{L}_{\mathrm{SAC}} + \mathcal{L}_{\mathrm{smooth}}`,
+  },
+];
 ---
 
 <BaseLayout title="研究｜刘闯" description="基于深度强化学习的多智能体协同决策研究：DyComm-SAC 与 H-DyComm-MAPPO。">
@@ -58,14 +78,18 @@ import SectionHeading from '../components/SectionHeading.astro';
         description="用状态条件关系得分生成有向通信图，在每个接收端保留 Top-k 发送者，再通过 GAT 与 GRU 聚合消息。"
       />
       <figure class="framework-figure">
-        <img src="/images/research/dycomm-framework.png" alt="DyComm-SAC 的动态图生成器、Actor 与 Critic 框架" width="4443" height="2148" loading="lazy" />
+        <a class="figure-link" href="/images/research/dycomm-framework.png" target="_blank" rel="noreferrer" aria-label="打开 DyComm-SAC 框架原图">
+          <img src="/images/research/dycomm-framework.png" alt="DyComm-SAC 的动态图生成器、Actor 与 Critic 框架" width="4443" height="2148" loading="lazy" />
+        </a>
         <figcaption>论文当前版本中的 DyComm-SAC 框架：动态图生成器向 Actor 与 Critic 提供稀疏邻接矩阵。</figcaption>
       </figure>
       <div class="formula-grid" aria-label="DyComm-SAC 核心公式">
-        <div><span>关系得分</span><code>{'e_t^{ij} = f_score(h_t^i, h_t^j)'}</code></div>
-        <div><span>接收端选边</span><code>{'G_t^{ij} = 1, j ∈ Top-k_i'}</code></div>
-        <div><span>时间平滑</span><code>{'L_smooth = λ ||G_t - G_{t-1}||²_F'}</code></div>
-        <div><span>联合目标</span><code>L = L_SAC + L_smooth</code></div>
+        {dycommEquations.map((equation) => (
+          <div>
+            <span>{equation.label}</span>
+            <MathFormula expression={equation.expression} />
+          </div>
+        ))}
       </div>
       <div class="method-details">
         <div>
@@ -79,10 +103,10 @@ import SectionHeading from '../components/SectionHeading.astro';
         </div>
         <aside>
           <p class="eyebrow">COMPLEXITY</p>
-          <strong>O(Nk)</strong>
+          <strong><MathFormula expression={String.raw`O(Nk)`} /></strong>
           <p>固定 k 时，活跃边与下游聚合规模。</p>
           <hr />
-          <strong>Θ(N²)</strong>
+          <strong><MathFormula expression={String.raw`\Theta(N^2)`} /></strong>
           <p>若仍对所有智能体对进行关系评分，评分阶段保持二次复杂度。</p>
         </aside>
       </div>
@@ -97,7 +121,9 @@ import SectionHeading from '../components/SectionHeading.astro';
         description="结果用于说明当前论文快照中的相对表现，不把结构边数直接等同于真实网络字节、延迟或能耗。"
       />
       <figure class="curve-figure">
-        <img src="/images/research/mpe-curves.png" alt="DyComm-SAC 在三个 MPE 任务上的学习曲线" width="2807" height="633" loading="lazy" />
+        <a class="figure-link" href="/images/research/mpe-curves.png" target="_blank" rel="noreferrer" aria-label="打开 MPE 学习曲线原图">
+          <img src="/images/research/mpe-curves.png" alt="DyComm-SAC 在三个 MPE 任务上的学习曲线" width="2807" height="633" loading="lazy" />
+        </a>
       </figure>
       <div class="result-grid">
         <div><span>MPE · spread</span><strong>-72.18 ± 4.57</strong><p>较次优记录均值高 16.16</p></div>
@@ -134,7 +160,9 @@ import SectionHeading from '../components/SectionHeading.astro';
         </div>
       </div>
       <figure class="smac-figure">
-        <img src="/images/research/smac-curves.png" alt="H-DyComm-MAPPO 在八个 SMAC 地图上的学习曲线" width="4763" height="2193" loading="lazy" />
+        <a class="figure-link" href="/images/research/smac-curves.png" target="_blank" rel="noreferrer" aria-label="打开 SMAC 学习曲线原图">
+          <img src="/images/research/smac-curves.png" alt="H-DyComm-MAPPO 在八个 SMAC 地图上的学习曲线" width="4763" height="2193" loading="lazy" />
+        </a>
         <figcaption>8 个 SMAC 地图、每图 10⁷ 环境步、3 个随机种子。曲线来自论文当前快照。</figcaption>
       </figure>
       <div class="smac-metrics">
@@ -154,7 +182,7 @@ import SectionHeading from '../components/SectionHeading.astro';
       </div>
       <div class="boundary-list">
         <div><AlertTriangle size={21} aria-hidden="true" /><p><strong>结构效率不等于系统效率。</strong> 活跃边减少不能直接推出字节、延迟或能耗下降。</p></div>
-        <div><AlertTriangle size={21} aria-hidden="true" /><p><strong>组间边仍可能是 Θ(N²)。</strong> H-DyComm 的总通信复杂度不能被概括为线性。</p></div>
+        <div><AlertTriangle size={21} aria-hidden="true" /><p><strong>组间边仍可能是 <MathFormula expression={String.raw`\Theta(N^2)`} />。</strong> H-DyComm 的总通信复杂度不能被概括为线性。</p></div>
         <div><AlertTriangle size={21} aria-hidden="true" /><p><strong>当前 SMAC 仅 3 个种子。</strong> 未进行显著性检验，不声称普遍因果结论。</p></div>
         <div><AlertTriangle size={21} aria-hidden="true" /><p><strong>硬 Top-k 的成员关系不可直接微分。</strong> 当前公式只保证选中边连续权重上的分段可导路径。</p></div>
       </div>
@@ -191,7 +219,7 @@ import SectionHeading from '../components/SectionHeading.astro';
   .problem-grid span {
     display: block;
     color: var(--red);
-    font-family: Arial, sans-serif;
+    font-family: var(--font-latin);
     font-size: 11px;
     font-weight: 800;
   }
@@ -214,12 +242,19 @@ import SectionHeading from '../components/SectionHeading.astro';
     margin: 0;
   }
 
+  .figure-link {
+    display: block;
+    cursor: zoom-in;
+  }
+
   .framework-figure img,
   .curve-figure img,
   .smac-figure img {
     width: 100%;
+    height: auto;
     border: 1px solid var(--line);
     background: var(--white);
+    object-fit: contain;
   }
 
   figcaption {
@@ -253,10 +288,10 @@ import SectionHeading from '../components/SectionHeading.astro';
     font-weight: 750;
   }
 
-  .formula-grid code {
+  .formula-grid :global(.math-formula) {
+    width: 100%;
     color: var(--navy);
-    font-family: var(--font-mono);
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .method-details {
@@ -292,7 +327,7 @@ import SectionHeading from '../components/SectionHeading.astro';
   .method-details aside strong {
     display: block;
     color: var(--navy);
-    font-family: Arial, sans-serif;
+    font-family: var(--font-latin);
     font-size: 30px;
   }
 
@@ -336,7 +371,7 @@ import SectionHeading from '../components/SectionHeading.astro';
     display: block;
     margin: 5px 0;
     color: var(--red);
-    font-family: Arial, sans-serif;
+    font-family: var(--font-latin);
     font-size: 23px;
   }
 
@@ -377,7 +412,7 @@ import SectionHeading from '../components/SectionHeading.astro';
   .type-cluster span {
     grid-column: 1 / -1;
     color: var(--mist);
-    font-family: Arial, sans-serif;
+    font-family: var(--font-latin);
     font-size: 11px;
     font-weight: 800;
     text-align: center;
@@ -392,7 +427,7 @@ import SectionHeading from '../components/SectionHeading.astro';
     border: 2px solid var(--mist);
     border-radius: 50%;
     color: var(--cream);
-    font-family: Arial, sans-serif;
+    font-family: var(--font-latin);
     font-size: 11px;
     font-style: normal;
   }
@@ -506,7 +541,7 @@ import SectionHeading from '../components/SectionHeading.astro';
   .smac-metrics strong {
     display: block;
     color: var(--red);
-    font-family: Arial, sans-serif;
+    font-family: var(--font-latin);
     font-size: 25px;
   }
 
