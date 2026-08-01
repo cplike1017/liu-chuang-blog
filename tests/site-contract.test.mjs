@@ -194,3 +194,13 @@ test('paired article frontmatter declares locale and a shared translation key', 
     assertIncludes(en, `translationKey: ${slug}`, `en/${slug}.md`);
   }
 });
+
+test('AB-DyComm articles exclude the thesis experiment section', () => {
+  const zh = read('src', 'content', 'blog', 'zh', 'adaptive-budget-dynamic-communication.md');
+  const en = read('src', 'content', 'blog', 'en', 'adaptive-budget-dynamic-communication.md');
+
+  assert.doesNotMatch(zh, /实验设计|结果占位|待执行|主结果/);
+  assert.doesNotMatch(en, /experiment protocol|pending result|empirical result|main result/i);
+  assert.match(zh, /覆盖缺口/);
+  assert.match(en, /coverage deficit/i);
+});
