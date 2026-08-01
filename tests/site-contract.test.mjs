@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const root = dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
+const read = (...parts) => readFileSync(join(root, ...parts), 'utf8');
+const exists = (...parts) => existsSync(join(root, ...parts));
+
+const pagePairs = [
+  ['dist/index.html', 'dist/en/index.html'],
+  ['dist/research/index.html', 'dist/en/research/index.html'],
+  ['dist/projects/index.html', 'dist/en/projects/index.html'],
+  ['dist/blog/index.html', 'dist/en/blog/index.html'],
+  ['dist/about/index.html', 'dist/en/about/index.html'],
+];
+
+const postSlugs = [
+  'agent-state-recovery',
+  'dynamic-communication',
+  'llm-fast-path',
+  'minimind-attention',
+  'multimodal-model-architecture',
+  'adaptive-budget-dynamic-communication',
+];
+
+function readOutput(path) {
+  assert.equal(exists(path), true, `Expected generated page: ${path}`);
+  return read(path);
+}
+
+function assertIncludes(html, text, page) {
+  assert.equal(html.includes(text), true, `Expected ${page} to contain ${text}`);
+}
+
+function assertExcludes(html, text, page) {
+  assert.equal(html.includes(text), false, `Expected ${page} not to contain ${text}`);
+}
+
+function readPostFilenames(locale) {
+  const directory = join(root, 'src', 'content', 'blog', locale);
+  assert.equal(exists('src', 'content', 'blog', locale), true, `Expected ${locale} blog content directory`);
+  return readdirSync(directory)
+    .filter((name) => name.endsWith('.md'))
+    .sort();
+}
+
+test('every main page has Chinese and English output', () => {
+  for (const [zh, en] of pagePairs) {
+    assertIncludes(readOutput(zh), '<html lang="zh-CN"', zh);
+    assertIncludes(readOutput(en), '<html lang="en"', en);
+  }
+});
+
+test('generated pages publish reciprocal language alternates', () => {
+  for (const [zh, en] of pagePairs) {
+    const zhHtml = readOutput(zh);
+    const enHtml = readOutput(en);
+
+    for (const html of [zhHtml, enHtml]) {
+      assertIncludes(html, 'hreflang="en"', 'paired output');
+      assertIncludes(html, 'hreflang="zh-CN"', 'paired output');
+    }
+  }
+});
+
+test('all blog posts are paired by slug and generate both routes', () => {
+  const expectedFilenames = postSlugs.map((slug) => `${slug}.md`).sort();
+  const zh = readPostFilenames('zh');
+  const en = readPostFilenames('en');
+
+  assert.deepEqual(zh, expectedFilenames);
+  assert.deepEqual(en, expectedFilenames);
+
+  for (const slug of postSlugs) {
+    assert.equal(exists('dist', 'blog', slug, 'index.html'), true, `Expected Chinese post route: ${slug}`);
+    assert.equal(exists('dist', 'en', 'blog', slug, 'index.html'), true, `Expected English post route: ${slug}`);
+  }
+});
+
+test('approved vector figures exist and are used by Chinese research and new article output', () => {
+  assert.equal(
+    exists('public', 'images', 'research', 'hdycomm-mappo-framework.svg'),
+    true,
+    'Expected Chapter 4 vector asset',
+  );
+  assert.equal(
+    exists('public', 'images', 'research', 'ab-dycomm-framework.svg'),
+    true,
+    'Expected Chapter 5 vector asset',
+  );
+  assertIncludes(
+    readOutput('dist/research/index.html'),
+    'hdycomm-mappo-framework.svg',
+    'dist/research/index.html',
+  );
+  assertIncludes(
+    readOutput('dist/blog/adaptive-budget-dynamic-communication/index.html'),
+    'ab-dycomm-framework.svg',
+    'dist/blog/adaptive-budget-dynamic-communication/index.html',
+  );
+});
+
+test('homepage uses the semantic hero component instead of crossing line elements', () => {
+  const zh = readOutput('dist/index.html');
+
+  assertIncludes(zh, 'hero-communication-graph', 'dist/index.html');
+  assertExcludes(zh, 'visual-line', 'dist/index.html');
+
+  const en = readOutput('dist/en/index.html');
+  assertIncludes(en, 'hero-communication-graph', 'dist/en/index.html');
+  assertExcludes(en, 'visual-line', 'dist/en/index.html');
+});
+
+test('known interface labels do not leak between versions', () => {
+  const zh = readOutput('dist/index.html');
+
+  for (const label of ['SELECTED RESEARCH', 'LATEST WRITING', 'ENGINEERING EVIDENCE']) {
+    assertExcludes(zh, label, 'dist/index.html');
+  }
+
+  const en = readOutput('dist/en/index.html').replaceAll('中文', '');
+  for (const label of ['首页', '研究工作', '技术文章', '关于我', '联系我']) {
+    assertExcludes(en, label, 'dist/en/index.html');
+  }
+});
