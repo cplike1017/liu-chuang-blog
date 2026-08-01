@@ -168,3 +168,15 @@ test('research pages use the accepted Chapter 4 figure with localized captions',
   assertExcludes(zh, 'hierarchy-diagram', 'dist/research/index.html');
   assertExcludes(en, 'hierarchy-diagram', 'dist/en/research/index.html');
 });
+
+test('projects and about pages keep their interface language isolated', () => {
+  const zhProjects = readOutput('dist/projects/index.html');
+  const zhAbout = readOutput('dist/about/index.html');
+  const enProjects = readOutput('dist/en/projects/index.html').replaceAll('中文', '');
+  const enAbout = readOutput('dist/en/about/index.html').replaceAll('中文', '');
+
+  assertExcludes(zhProjects, 'PROJECTS & SYSTEMS', 'dist/projects/index.html');
+  assertExcludes(zhAbout, '>ABOUT<', 'dist/about/index.html');
+  assert.doesNotMatch(enProjects, /[\u4e00-\u9fff]/);
+  assert.doesNotMatch(enAbout, /[\u4e00-\u9fff]/);
+});

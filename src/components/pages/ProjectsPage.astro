@@ -1,0 +1,524 @@
+---
+import { ArrowRight, Bot, BrainCircuit, Database, FileStack, Gauge, GitBranch, TestTube2 } from 'lucide-astro';
+import type { Locale } from '../../i18n/config';
+import { pathForLocale } from '../../i18n/config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface Props { locale?: Locale; }
+const { locale = 'zh-CN' } = Astro.props;
+const t = <T,>(zh: T, en: T): T => locale === 'en' ? en : zh;
+---
+
+<BaseLayout locale={locale} title={t('项目｜刘闯', 'Projects | Liu Chuang')} description={t('智能体、文档智能、MiniMind 注意力扩展与多智能体强化学习项目。', 'Agent systems, document intelligence, MiniMind attention extensions, and multi-agent reinforcement-learning projects.')}>
+  <section class="page-hero">
+    <div class="container page-hero__inner">
+      <div>
+        <p class="eyebrow">{t('工程实践', 'ENGINEERING PORTFOLIO')}</p>
+        <h1>{t('工程项目', 'Engineering Projects')}</h1>
+        <p class="lede">{t('从状态机、工作流和可观测日志出发，把模型能力放进可恢复、可测试、可追踪的系统。', 'Starting from state machines, workflows, and observable logs, I place model capabilities inside recoverable, testable, and traceable systems.')}</p>
+      </div>
+      <div class="page-hero__aside">{t('2 段人工智能 / 算法实习', 'Two AI and algorithm internships')}<br />Agent · LLM · MARL · Model</div>
+    </div>
+  </section>
+
+  <nav class="project-nav" aria-label={t('项目页内导航', 'Project navigation')}>
+    <div class="container">
+      <a href="#relation-agent">Relation Agent</a>
+      <a href="#fpaitrade">FPAITrade</a>
+      <a href="#document-rl">{t('文档 / QMIX', 'Documents / QMIX')}</a>
+      <a href="#minimind">MiniMind</a>
+    </div>
+  </nav>
+
+  <section class="project-section" id="relation-agent">
+    <div class="container project-layout">
+      <div class="project-index">01</div>
+      <header class="project-title">
+        <p class="eyebrow">BETA BIG DATA · 2026</p>
+        <h2>{t('关系智能体执行引擎', 'Relation Agent Execution Engine')}</h2>
+        <p>{t('负责多轮会话上下文与状态管理，围绕 LangGraph RunContext 统一不同生命周期中的执行入口。', 'Manages multi-turn context and state while unifying lifecycle-specific entry points around LangGraph RunContext.')}</p>
+        <ul class="tag-list"><li class="tag">LangGraph</li><li class="tag">PostgreSQL</li><li class="tag">State Recovery</li></ul>
+      </header>
+      <div class="project-body">
+        <div class="evidence-row">
+          <div><strong>4</strong><span>{t('新建/分叉、历史续接、暂停节点恢复、命令中断恢复', 'Create/fork, history continuation, paused-node recovery, and command-interruption recovery')}</span></div>
+          <div><strong>3</strong><span>{t('状态合并与重置模式', 'State merge and reset modes')}</span></div>
+          <div><strong>6</strong><span>{t('应用 / 用户 / 主题 / 会话 / 消息 / 记忆实体', 'App / User / Subject / Session / Message / Memory entities')}</span></div>
+        </div>
+        <div class="project-columns">
+          <div>
+            <h3><GitBranch size={20} aria-hidden="true" /> {t('执行路径收敛', 'Converged execution paths')}</h3>
+            <p>{t('把不同入口收敛到统一上下文，使用 AsyncPostgresSaver 持久化检查点，使会话能在已有线程、暂停节点和命令中断后继续。', 'Different entry points converge on one context; AsyncPostgresSaver persists checkpoints so sessions resume after existing threads, paused nodes, or command interruptions.')}</p>
+          </div>
+          <div>
+            <h3><Database size={20} aria-hidden="true" /> {t('分层记忆预算', 'Layered memory budgets')}</h3>
+            <p>{t('历史超过 10 轮时保留最近 2 轮；长期召回限制为 10 条、2,000 字符，并配置 24 小时 TTL 控制上下文规模。', 'When history exceeds ten turns, the latest two are retained; long-term recall is capped at ten items and 2,000 characters with a 24-hour TTL.')}</p>
+          </div>
+        </div>
+        <a class="text-link" href={pathForLocale('/blog/agent-state-recovery/', locale)}>{t('阅读状态恢复设计', 'Read the state-recovery design')} <ArrowRight size={16} aria-hidden="true" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="project-section project-section--navy" id="fpaitrade">
+    <div class="container project-layout">
+      <div class="project-index">02</div>
+      <header class="project-title">
+        <p class="eyebrow">BETA BIG DATA · 2026</p>
+        <h2>{t('基金申购 / 定投多意图交易智能体', 'Multi-Intent Fund Trading Agent')}</h2>
+        <p>{t('以规则快速路径承担确定性请求，结构化大模型作为兜底；多任务输入经拆分后进入队列串行补全。', 'Rule-based fast paths handle deterministic requests, with structured large-model calls as fallback; multi-task inputs are split and completed serially through a queue.')}</p>
+        <ul class="tag-list"><li class="tag">LangGraph</li><li class="tag">FastAPI</li><li class="tag">LangSmith</li><li class="tag">Apollo</li></ul>
+      </header>
+      <div class="project-body">
+        <div class="workflow-line" aria-label={t('十节点工作流概览', 'Ten-node workflow overview')}>
+          <span>{t('意图分类', 'Intent classification')}</span><i>→</i><span>{t('任务提取', 'Task extraction')}</span><i>→</i><span>{t('队列调度', 'Queue scheduling')}</span><i>→</i><span>{t('任务处理', 'Task processing')}</span><i>→</i><span>{t('回复组装', 'Response assembly')}</span>
+        </div>
+        <div class="evidence-row evidence-row--dark">
+          <div><strong>10</strong><span>{t('工作流处理节点', 'Workflow processing nodes')}</span></div>
+          <div><strong>5</strong><span>{t('用户意图类型', 'User intent types')}</span></div>
+          <div><strong>8</strong><span>{t('任务状态', 'Task states')}</span></div>
+        </div>
+        <div class="fast-path-grid">
+          <div><Gauge size={24} aria-hidden="true" /><strong>430 / 822</strong><span>{t('52.3% 意图分类调用未进入大模型分支', '52.3% of intent-classification calls bypassed the large-model branch')}</span></div>
+          <div><Gauge size={24} aria-hidden="true" /><strong>428 / 499</strong><span>{t('85.8% 回复处理调用未进入大模型分支', '85.8% of response-processing calls bypassed the large-model branch')}</span></div>
+        </div>
+        <div class="observability-line">
+          <span><b>829</b> request Trace ID</span>
+          <span><b>2,175</b> NODE_METRIC</span>
+          <span><b>54 / 157</b> {t('设计回归用例 / 轮次', 'documented regression cases / rounds')}</span>
+          <span><b>67</b> {t('pytest 缓存节点', 'pytest cache nodes')}</span>
+        </div>
+        <p class="evidence-note">{t('以上为保存的开发日志、回归文档与 pytest 缓存中的静态证据，不表述为生产流量或最新全量测试通过数。', 'These are static observations from saved development logs, regression documents, and the pytest cache; they are not production traffic or a claim about the latest complete test pass.')}</p>
+        <a class="text-link text-link--dark" href={pathForLocale('/blog/llm-fast-path/', locale)}>{t('阅读快速路径分析', 'Read the fast-path analysis')} <ArrowRight size={16} aria-hidden="true" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="project-section" id="document-rl">
+    <div class="container project-layout">
+      <div class="project-index">03</div>
+      <header class="project-title">
+        <p class="eyebrow">WANWEI AIS · 2025</p>
+        <h2>{t('智能文档生成与多智能体仿真', 'Intelligent Document Generation and Multi-Agent Simulation')}</h2>
+        <p>{t('一段实习中的两类交付：PDF 到可编辑 PPT 的文档链路，以及 4 智能体粒子捕捉环境中的 QMIX 实践。', 'Two internship deliverables: a PDF-to-editable-PPT document pipeline and a QMIX implementation in a four-agent particle-capture environment.')}</p>
+      </header>
+      <div class="project-body split-projects">
+        <article>
+          <FileStack size={28} aria-hidden="true" />
+          <h3>{t('文档解析与层级化演示文稿', 'Document Parsing and Hierarchical Presentations')}</h3>
+          <p>{t('MinerU 提取 Markdown、图片及上下各 3 行邻近文本，失败时回退 PyPDF2；按知识图谱的一至三级标题组织内容。', 'MinerU extracts Markdown, images, and three neighbouring lines on each side, with PyPDF2 fallback; content follows level-one to level-three knowledge-graph headings.')}</p>
+          <p>{t('文本与图片描述批量向量化后以归一化点积匹配，使用 0.3 阈值、去重与 3 种替换回退方式完成配图。', 'Text and image descriptions are embedded in batches and matched by normalised dot product, using a 0.3 threshold, deduplication, and three replacement fallbacks.')}</p>
+          <div class="mini-metrics"><span><b>±3 {t('行', 'lines')}</b> {t('图片上下文', 'image context')}</span><span><b>0.3</b> {t('匹配阈值', 'matching threshold')}</span><span><b>3</b> {t('替换回退', 'replacement fallbacks')}</span></div>
+        </article>
+        <article>
+          <Bot size={28} aria-hidden="true" />
+          <h3>{t('QMIX 粒子捕捉仿真', 'QMIX Particle-Capture Simulation')}</h3>
+          <p>{t('4 个智能体，每个智能体使用 108 维观测、121 个离散动作、2 层 256 维 GRU 与 512 维混合网络。', 'Four agents, each with a 108-dimensional observation, 121 discrete actions, a two-layer 256-dimensional GRU, and a 512-dimensional mixing network.')}</p>
+          <p>{t('训练配置包含 100 万容量经验池、批量大小 64、γ=0.99、学习率 1e-4、软更新 τ=0.01 与梯度裁剪 10。', 'Training uses a one-million-transition replay buffer, batch size 64, γ=0.99, learning rate 1e-4, soft update τ=0.01, and gradient clipping at 10.')}</p>
+          <div class="mini-metrics"><span><b>4</b> {t('智能体', 'Agents')}</span><span><b>108</b> {t('维观测', 'Observation')}</span><span><b>121</b> {t('个动作', 'Actions')}</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="project-section project-section--cream" id="minimind">
+    <div class="container project-layout">
+      <div class="project-index">04</div>
+      <header class="project-title">
+        <p class="eyebrow">PERSONAL PRACTICE · 2026</p>
+        <h2>{t('MiniMind 注意力机制工程接入', 'Engineering MiniMind Attention Extensions')}</h2>
+        <p>{t('在默认 8 层、768 隐藏维、8 个查询头 / 4 个键值头的结构中实现 CSA 与门控线性注意力。', 'Implements CSA and gated linear attention in the default eight-layer, 768-hidden, eight-query-head/four-KV-head architecture.')}</p>
+        <ul class="tag-list"><li class="tag">PyTorch</li><li class="tag">RoPE</li><li class="tag">GQA</li><li class="tag">KV Cache</li></ul>
+      </header>
+      <div class="project-body">
+        <div class="model-comparison">
+          <div><span>{t('基线', 'Baseline')}</span><strong>63.91M</strong><p>{t('默认稠密 MiniMind', 'Default dense MiniMind')}</p></div>
+          <div><span>CSA</span><strong>63.96M</strong><p>+49,152 {t('参数，约', 'parameters, about')} +0.08%</p></div>
+          <div><span>{t('门控线性', 'Gated Linear')}</span><strong>68.63M</strong><p>{t('约', 'About')} +4.72M {t('参数，约', 'parameters, about')} +7.4%</p></div>
+        </div>
+        <div class="project-columns">
+          <div>
+            <h3><BrainCircuit size={20} aria-hidden="true" /> {t('CSA 配置', 'CSA configuration')}</h3>
+            <p>{t('128-token 局部窗口、4-token 均值池化压缩、Top-16 压缩块与 32 维索引投影。', 'A 128-token local window, four-token mean-pooling compression, Top-16 compressed blocks, and a 32-dimensional index projection.')}</p>
+          </div>
+          <div>
+            <h3><TestTube2 size={20} aria-hidden="true" /> {t('接口与测试', 'Interfaces and tests')}</h3>
+            <p>{t('新增 2 个预训练入口，接入约 1.24 GB JSONL；3 个源码测试覆盖前向/损失与 KV Cache 单步增长。', 'Two pretraining entry points consume about 1.24 GB of JSONL; three source tests cover forward/loss behaviour and single-step KV-cache growth.')}</p>
+          </div>
+        </div>
+        <p class="evidence-note">{t('源码尚无自定义训练日志或融合算子基准，因此不声称吞吐、显存或长序列速度提升。', 'The source contains no custom training logs or fused-kernel benchmarks, so it makes no claim about throughput, memory, or long-sequence speedups.')}</p>
+        <a class="text-link" href={pathForLocale('/blog/minimind-attention/', locale)}>{t('阅读注意力结构拆解', 'Read the attention breakdown')} <ArrowRight size={16} aria-hidden="true" /></a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .project-nav {
+    position: sticky;
+    top: 70px;
+    z-index: 40;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255, 250, 240, 0.96);
+    backdrop-filter: blur(12px);
+  }
+
+  .project-nav .container {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+
+  .project-nav a {
+    flex: 0 0 auto;
+    padding: 13px 18px;
+    border-right: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .project-nav a:hover {
+    background: var(--navy);
+    color: var(--cream);
+  }
+
+  .project-section {
+    padding: 84px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .project-section--navy {
+    background: var(--navy);
+    color: var(--cream);
+  }
+
+  .project-section--cream {
+    background: var(--cream);
+  }
+
+  .project-layout {
+    display: grid;
+    grid-template-columns: 62px minmax(260px, 0.34fr) minmax(0, 0.66fr);
+    gap: 42px;
+    align-items: start;
+  }
+
+  .project-index {
+    color: var(--red);
+    font-family: var(--font-latin);
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .project-title {
+    position: sticky;
+    top: 145px;
+  }
+
+  .project-title h2 {
+    margin-bottom: 14px;
+    color: var(--navy);
+    font-size: 31px;
+  }
+
+  .project-title > p:not(.eyebrow) {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .project-section--navy .project-title h2 {
+    color: var(--cream);
+  }
+
+  .project-section--navy .project-title > p:not(.eyebrow) {
+    color: #d4e1e5;
+  }
+
+  .evidence-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 36px;
+    border-block: 1px solid var(--line);
+  }
+
+  .evidence-row > div {
+    padding: 20px;
+    border-right: 1px solid var(--line);
+  }
+
+  .evidence-row > div:last-child {
+    border-right: 0;
+  }
+
+  .evidence-row strong {
+    display: block;
+    color: var(--red);
+    font-family: var(--font-latin);
+    font-size: 29px;
+  }
+
+  .evidence-row span {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .evidence-row--dark {
+    border-color: #365d70;
+  }
+
+  .evidence-row--dark > div {
+    border-color: #365d70;
+  }
+
+  .evidence-row--dark span {
+    color: #d4e1e5;
+  }
+
+  .project-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+    margin-bottom: 30px;
+  }
+
+  .project-columns h3 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 9px;
+    color: var(--navy);
+    font-size: 18px;
+  }
+
+  .project-columns h3 svg {
+    color: var(--mist);
+  }
+
+  .project-columns p {
+    margin-bottom: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .workflow-line {
+    display: grid;
+    grid-template-columns: repeat(9, auto);
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+
+  .workflow-line span {
+    padding: 9px 10px;
+    border: 1px solid var(--mist);
+    color: var(--cream);
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .workflow-line i {
+    color: var(--red);
+    font-style: normal;
+  }
+
+  .fast-path-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-bottom: 28px;
+  }
+
+  .fast-path-grid > div {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    padding: 19px;
+    border: 1px solid #42687a;
+    background: var(--navy-2);
+  }
+
+  .fast-path-grid svg {
+    grid-row: 1 / 3;
+    color: var(--mist);
+  }
+
+  .fast-path-grid strong {
+    color: var(--red);
+    font-family: var(--font-latin);
+    font-size: 23px;
+  }
+
+  .fast-path-grid span {
+    color: #d4e1e5;
+    font-size: 12px;
+  }
+
+  .observability-line {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    border-block: 1px solid #365d70;
+  }
+
+  .observability-line span {
+    flex: 1 1 180px;
+    padding: 14px;
+    border-right: 1px solid #365d70;
+    color: #d4e1e5;
+    font-size: 11px;
+  }
+
+  .observability-line b {
+    color: var(--red);
+    font-family: var(--font-latin);
+    font-size: 16px;
+  }
+
+  .evidence-note {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .project-section--navy .evidence-note {
+    color: #a9bec7;
+  }
+
+  .text-link--dark {
+    color: var(--mist);
+  }
+
+  .split-projects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-block: 1px solid var(--line);
+  }
+
+  .split-projects article {
+    padding: 28px;
+    border-right: 1px solid var(--line);
+  }
+
+  .split-projects article:last-child {
+    border-right: 0;
+  }
+
+  .split-projects svg {
+    color: var(--mist);
+  }
+
+  .split-projects h3 {
+    margin: 18px 0 12px;
+    color: var(--navy);
+    font-size: 21px;
+  }
+
+  .split-projects p {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .mini-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 15px;
+    border-top: 1px solid var(--line);
+  }
+
+  .mini-metrics span {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .mini-metrics b {
+    color: var(--red);
+    font-family: var(--font-latin);
+    font-size: 15px;
+  }
+
+  .model-comparison {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 36px;
+    border-block: 1px solid var(--line);
+  }
+
+  .model-comparison div {
+    padding: 22px;
+    border-right: 1px solid var(--line);
+  }
+
+  .model-comparison div:last-child {
+    border-right: 0;
+  }
+
+  .model-comparison span,
+  .model-comparison p {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .model-comparison strong {
+    display: block;
+    color: var(--red);
+    font-family: var(--font-latin);
+    font-size: 28px;
+  }
+
+  .model-comparison p {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 960px) {
+    .project-layout {
+      grid-template-columns: 42px 1fr;
+    }
+
+    .project-title {
+      position: static;
+    }
+
+    .project-body {
+      grid-column: 2;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .project-section {
+      padding: 62px 0;
+    }
+
+    .project-layout {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .project-body {
+      grid-column: 1;
+    }
+
+    .evidence-row,
+    .project-columns,
+    .fast-path-grid,
+    .split-projects,
+    .model-comparison {
+      grid-template-columns: 1fr;
+    }
+
+    .evidence-row > div,
+    .split-projects article,
+    .model-comparison div {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .workflow-line {
+      grid-template-columns: 1fr;
+    }
+
+    .workflow-line i {
+      text-align: center;
+      transform: rotate(90deg);
+    }
+  }
+</style>

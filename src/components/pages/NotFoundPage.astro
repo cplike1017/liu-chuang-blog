@@ -1,0 +1,29 @@
+---
+import { ArrowLeft } from 'lucide-astro';
+import type { Locale } from '../../i18n/config';
+import { pathForLocale } from '../../i18n/config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface Props { locale?: Locale; }
+const { locale = 'zh-CN' } = Astro.props;
+const copy = locale === 'en'
+  ? { title: 'Page Not Found | Liu Chuang', description: 'The requested page does not exist.', heading: 'No page exists at this path', note: 'The link may have changed, or the address may be incorrect.', back: 'Back to home' }
+  : { title: '页面未找到｜刘闯', description: '请求的页面不存在。', heading: '这条路径没有对应页面', note: '可能是链接已更新，或地址输入有误。', back: '返回首页' };
+---
+
+<BaseLayout locale={locale} title={copy.title} description={copy.description} noindex={true}>
+  <section class="not-found">
+    <div class="container">
+      <p class="eyebrow">404</p>
+      <h1>{copy.heading}</h1>
+      <p>{copy.note}</p>
+      <a class="button button--light" href={pathForLocale('/', locale)}><ArrowLeft size={17} aria-hidden="true" /> {copy.back}</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found { display: grid; min-height: 62svh; place-items: center; background: var(--navy); color: var(--cream); }
+  .not-found h1 { margin-bottom: 14px; color: var(--cream); font-size: 44px; }
+  .not-found p:not(.eyebrow) { color: #d4e1e5; }
+</style>
