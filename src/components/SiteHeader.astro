@@ -56,7 +56,13 @@ const isActive = (href: string) => {
         {links.map((link) => (
           <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>
         ))}
-        <a href={alternatePath} hreflang={otherLocale} lang={otherLocale}>{localeInfo[locale].switchLabel}</a>
+        <a
+          class="mobile-language-switch"
+          href={alternatePath}
+          hreflang={otherLocale}
+          lang={otherLocale}
+          aria-label={localeInfo[locale].switchAria}
+        >{localeInfo[locale].switchLabel}</a>
         <a href="mailto:15837768931@163.com">{copy.mailContact}</a>
       </nav>
     </details>

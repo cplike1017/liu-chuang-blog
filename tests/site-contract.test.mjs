@@ -49,6 +49,20 @@ function assertAlternate(html, hreflang, href, page) {
   assert.equal(found, true, `Expected ${page} alternate ${hreflang} to use ${href}`);
 }
 
+function assertCanonical(html, href, page) {
+  const links = html.match(/<link\b[^>]*>/g) ?? [];
+  const found = links.some(
+    (link) => link.includes('rel="canonical"') && link.includes(`href="${href}"`),
+  );
+  assert.equal(found, true, `Expected ${page} canonical to use ${href}`);
+}
+
+function assertLanguageSwitch(html, href, label, page) {
+  const anchors = html.match(/<a\b[^>]*class="[^"]*language-switch[^"]*"[^>]*>.*?<\/a>/gs) ?? [];
+  const found = anchors.some((anchor) => anchor.includes(`href="${href}"`) && anchor.includes(`>${label}</a>`));
+  assert.equal(found, true, `Expected ${page} language switch to use ${href} and label ${label}`);
+}
+
 function readPostFilenames(locale) {
   const directory = join(root, 'src', 'content', 'blog', locale);
   assert.equal(exists('src', 'content', 'blog', locale), true, `Expected ${locale} blog content directory`);
@@ -203,4 +217,82 @@ test('AB-DyComm articles exclude the thesis experiment section', () => {
   assert.doesNotMatch(en, /experiment protocol|pending result|empirical result|main result/i);
   assert.match(zh, /覆盖缺口/);
   assert.match(en, /coverage deficit/i);
+});
+
+test('representative page pairs keep canonical, alternates, switches, dates, and language isolated', () => {
+  const integrityPairs = [
+    ...pagePairs,
+    [
+      'dist/blog/dynamic-communication/index.html',
+      'dist/en/blog/dynamic-communication/index.html',
+      '/blog/dynamic-communication/',
+      '/en/blog/dynamic-communication/',
+    ],
+    [
+      'dist/blog/adaptive-budget-dynamic-communication/index.html',
+      'dist/en/blog/adaptive-budget-dynamic-communication/index.html',
+      '/blog/adaptive-budget-dynamic-communication/',
+      '/en/blog/adaptive-budget-dynamic-communication/',
+    ],
+  ];
+
+  for (const [zh, en, zhPath, enPath] of integrityPairs) {
+    const zhHtml = readOutput(zh);
+    const enHtml = readOutput(en);
+    const zhHref = new URL(zhPath, siteUrl).href;
+    const enHref = new URL(enPath, siteUrl).href;
+
+    assertIncludes(zhHtml, '<html lang="zh-CN"', zh);
+    assertIncludes(enHtml, '<html lang="en"', en);
+    assertCanonical(zhHtml, zhHref, zh);
+    assertCanonical(enHtml, enHref, en);
+    assertAlternate(zhHtml, 'zh-CN', zhHref, zh);
+    assertAlternate(zhHtml, 'en', enHref, zh);
+    assertAlternate(enHtml, 'zh-CN', zhHref, en);
+    assertAlternate(enHtml, 'en', enHref, en);
+    assertLanguageSwitch(zhHtml, enPath, 'EN', zh);
+    assertLanguageSwitch(enHtml, zhPath, '中文', en);
+    assert.doesNotMatch(enHtml.replaceAll('中文', ''), /[\u4e00-\u9fff]/, `Unexpected Chinese text in ${en}`);
+  }
+
+  const zhHistorical = readOutput('dist/blog/dynamic-communication/index.html');
+  const enHistorical = readOutput('dist/en/blog/dynamic-communication/index.html');
+  const zhAb = readOutput('dist/blog/adaptive-budget-dynamic-communication/index.html');
+  const enAb = readOutput('dist/en/blog/adaptive-budget-dynamic-communication/index.html');
+
+  assertIncludes(zhHistorical, '2026年7月20日', 'Chinese historical article date');
+  assertIncludes(enHistorical, '20 July 2026', 'English historical article date');
+  assertIncludes(zhAb, '2026年8月1日', 'Chinese AB-DyComm date');
+  assertIncludes(enAb, '1 August 2026', 'English AB-DyComm date');
+  assertExcludes(zhHistorical, 'Back to writing', 'Chinese historical article');
+  assertExcludes(zhAb, 'ABOUT THIS BLOG', 'Chinese AB-DyComm article');
+
+  for (const output of [
+    'dist/index.html',
+    'dist/en/index.html',
+    'dist/research/index.html',
+    'dist/en/research/index.html',
+  ]) {
+    const html = readOutput(output);
+    assertExcludes(html, 'visual-line', output);
+    assertExcludes(html, 'hierarchy-diagram', output);
+  }
+});
+
+test('wide article figures and both language controls declare responsive accessible behavior', () => {
+  const css = read('src', 'styles', 'global.css');
+  const header = read('src', 'components', 'SiteHeader.astro');
+  const zhArticle = read('src', 'content', 'blog', 'zh', 'adaptive-budget-dynamic-communication.md');
+  const enArticle = read('src', 'content', 'blog', 'en', 'adaptive-budget-dynamic-communication.md');
+
+  assert.match(css, /\.prose figure\s*\{/);
+  assert.match(css, /\.prose figcaption\s*\{/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.equal(
+    header.match(/aria-label=\{localeInfo\[locale\]\.switchAria\}/g)?.length,
+    2,
+    'Expected both desktop and mobile language controls to have localized accessible names',
+  );
+  assertIncludes(zhArticle, 'target="_blank"', 'Chinese AB-DyComm source');
+  assertIncludes(enArticle, 'target="_blank"', 'English AB-DyComm source');
 });
