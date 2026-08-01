@@ -7,13 +7,14 @@ import { fileURLToPath } from 'node:url';
 const root = dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
 const read = (...parts) => readFileSync(join(root, ...parts), 'utf8');
 const exists = (...parts) => existsSync(join(root, ...parts));
+const siteUrl = 'https://liu-chuang-blog.vercel.app';
 
 const pagePairs = [
-  ['dist/index.html', 'dist/en/index.html'],
-  ['dist/research/index.html', 'dist/en/research/index.html'],
-  ['dist/projects/index.html', 'dist/en/projects/index.html'],
-  ['dist/blog/index.html', 'dist/en/blog/index.html'],
-  ['dist/about/index.html', 'dist/en/about/index.html'],
+  ['dist/index.html', 'dist/en/index.html', '/', '/en/'],
+  ['dist/research/index.html', 'dist/en/research/index.html', '/research/', '/en/research/'],
+  ['dist/projects/index.html', 'dist/en/projects/index.html', '/projects/', '/en/projects/'],
+  ['dist/blog/index.html', 'dist/en/blog/index.html', '/blog/', '/en/blog/'],
+  ['dist/about/index.html', 'dist/en/about/index.html', '/about/', '/en/about/'],
 ];
 
 const postSlugs = [
@@ -38,6 +39,16 @@ function assertExcludes(html, text, page) {
   assert.equal(html.includes(text), false, `Expected ${page} not to contain ${text}`);
 }
 
+function assertAlternate(html, hreflang, href, page) {
+  const alternateLinks = html.match(/<link\b[^>]*>/g) ?? [];
+  const found = alternateLinks.some(
+    (link) => link.includes('rel="alternate"')
+      && link.includes(`hreflang="${hreflang}"`)
+      && link.includes(`href="${href}"`),
+  );
+  assert.equal(found, true, `Expected ${page} alternate ${hreflang} to use ${href}`);
+}
+
 function readPostFilenames(locale) {
   const directory = join(root, 'src', 'content', 'blog', locale);
   assert.equal(exists('src', 'content', 'blog', locale), true, `Expected ${locale} blog content directory`);
@@ -54,14 +65,16 @@ test('every main page has Chinese and English output', () => {
 });
 
 test('generated pages publish reciprocal language alternates', () => {
-  for (const [zh, en] of pagePairs) {
+  for (const [zh, en, zhPath, enPath] of pagePairs) {
     const zhHtml = readOutput(zh);
     const enHtml = readOutput(en);
+    const zhHref = new URL(zhPath, siteUrl).href;
+    const enHref = new URL(enPath, siteUrl).href;
 
-    for (const html of [zhHtml, enHtml]) {
-      assertIncludes(html, 'hreflang="en"', 'paired output');
-      assertIncludes(html, 'hreflang="zh-CN"', 'paired output');
-    }
+    assertAlternate(zhHtml, 'zh-CN', zhHref, zh);
+    assertAlternate(zhHtml, 'en', enHref, zh);
+    assertAlternate(enHtml, 'zh-CN', zhHref, en);
+    assertAlternate(enHtml, 'en', enHref, en);
   }
 });
 
