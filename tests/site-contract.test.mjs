@@ -138,3 +138,13 @@ test('known interface labels do not leak between versions', () => {
     assertExcludes(en, label, 'dist/en/index.html');
   }
 });
+
+test('locale-aware chrome and font stacks are declared', () => {
+  const layout = read('src/layouts/BaseLayout.astro');
+  const css = read('src/styles/global.css');
+
+  assertIncludes(layout, 'hreflang', 'src/layouts/BaseLayout.astro');
+  assertIncludes(css, 'Times New Roman', 'src/styles/global.css');
+  assertIncludes(css, 'SimSun', 'src/styles/global.css');
+  assertIncludes(css, 'SimHei', 'src/styles/global.css');
+});

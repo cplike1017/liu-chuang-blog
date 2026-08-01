@@ -11,11 +11,25 @@
   --muted: #5f7079;
   --green: #3c7a57;
   --line: #c5d0d4;
-  --font-sans: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif;
-  --font-latin: "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
+  --font-zh-body: "SimSun", "宋体", "Songti SC", "Noto Serif CJK SC", serif;
+  --font-zh-display: "SimHei", "黑体", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-en: "Times New Roman", Times, serif;
+  --font-sans: var(--font-zh-body);
+  --font-display: var(--font-zh-display);
+  --font-latin: "Times New Roman", Times, serif;
   --font-mono: "Cascadia Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
   --container: 1180px;
+}
+
+html[lang='zh-CN'] {
+  --font-sans: var(--font-zh-body);
+  --font-display: var(--font-zh-display);
+}
+
+html[lang='en'] {
+  --font-sans: var(--font-en);
+  --font-display: var(--font-en);
+  --font-latin: var(--font-en);
 }
 
 * {
@@ -322,6 +336,18 @@ h4 {
   color: var(--dark-red);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.prose strong {
+  color: var(--dark-red);
+  font-weight: 800;
+}
+
+.prose mark {
+  padding-inline: 0.18em;
+  background: var(--cream);
+  color: var(--navy);
+  font-weight: 700;
 }
 
 .prose code {
