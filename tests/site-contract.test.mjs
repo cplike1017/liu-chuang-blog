@@ -158,3 +158,13 @@ test('homepages expose three method lines and paired switch targets', () => {
   assertIncludes(zh, 'href="/en/"', 'dist/index.html');
   assertIncludes(en, 'href="/"', 'dist/en/index.html');
 });
+
+test('research pages use the accepted Chapter 4 figure with localized captions', () => {
+  const zh = readOutput('dist/research/index.html');
+  const en = readOutput('dist/en/research/index.html');
+
+  assertIncludes(zh, 'H-DyComm-MAPPO 的总体框架', 'dist/research/index.html');
+  assertIncludes(en, 'Overall H-DyComm-MAPPO framework', 'dist/en/research/index.html');
+  assertExcludes(zh, 'hierarchy-diagram', 'dist/research/index.html');
+  assertExcludes(en, 'hierarchy-diagram', 'dist/en/research/index.html');
+});
