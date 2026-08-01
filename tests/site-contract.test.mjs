@@ -148,3 +148,13 @@ test('locale-aware chrome and font stacks are declared', () => {
   assertIncludes(css, 'SimSun', 'src/styles/global.css');
   assertIncludes(css, 'SimHei', 'src/styles/global.css');
 });
+
+test('homepages expose three method lines and paired switch targets', () => {
+  const zh = readOutput('dist/index.html');
+  const en = readOutput('dist/en/index.html');
+
+  assertIncludes(zh, '>3</strong>', 'dist/index.html');
+  assertIncludes(en, '>3</strong>', 'dist/en/index.html');
+  assertIncludes(zh, 'href="/en/"', 'dist/index.html');
+  assertIncludes(en, 'href="/"', 'dist/en/index.html');
+});

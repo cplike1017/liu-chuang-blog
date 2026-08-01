@@ -1,0 +1,203 @@
+---
+import type { Locale } from '../i18n/config';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'zh-CN' } = Astro.props;
+const labels = locale === 'en'
+  ? { title: 'HIERARCHICAL GRAPH', typeA: 'TYPE A', typeB: 'TYPE B', budget: 'Adaptive budget · kₜ = 2 / 4', note: 'STABLE BETWEEN · DYNAMIC WITHIN' }
+  : { title: '层次通信图', typeA: '类型 A', typeB: '类型 B', budget: '自适应预算 · kₜ = 2 / 4', note: '组间稳定 · 组内动态' };
+---
+
+<div class="hero-communication-graph" aria-hidden="true">
+  <svg viewBox="0 0 280 390" focusable="false">
+    <defs>
+      <marker id="hero-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M0 0L10 5L0 10Z"></path>
+      </marker>
+      <marker id="hero-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M0 0L10 5L0 10Z"></path>
+      </marker>
+    </defs>
+
+    <text class="graph-title" x="24" y="32">{labels.title}</text>
+    <rect class="graph-frame" x="22" y="54" width="236" height="222"></rect>
+
+    <g class="type-cluster type-cluster--a">
+      <rect x="38" y="75" width="86" height="150" rx="8"></rect>
+      <text x="81" y="96">{labels.typeA}</text>
+      <circle cx="65" cy="122" r="16"></circle><circle cx="101" cy="121" r="16"></circle>
+      <circle cx="67" cy="183" r="16"></circle><circle cx="100" cy="181" r="16"></circle>
+      <text class="node-label" x="65" y="125">A1</text><text class="node-label" x="101" y="124">A2</text>
+      <text class="node-label" x="67" y="186">A3</text><text class="node-label" x="100" y="184">A4</text>
+    </g>
+
+    <g class="type-cluster type-cluster--b">
+      <rect x="156" y="75" width="86" height="150" rx="8"></rect>
+      <text x="199" y="96">{labels.typeB}</text>
+      <circle cx="183" cy="122" r="16"></circle><circle cx="218" cy="121" r="16"></circle>
+      <circle cx="184" cy="183" r="16"></circle><circle cx="218" cy="181" r="16"></circle>
+      <text class="node-label" x="183" y="125">B1</text><text class="node-label" x="218" y="124">B2</text>
+      <text class="node-label" x="184" y="186">B3</text><text class="node-label" x="218" y="184">B4</text>
+    </g>
+
+    <g class="edge-group edge-group--a">
+      <path d="M68 129L96 172"></path><path d="M94 122L69 176"></path>
+    </g>
+    <g class="edge-group edge-group--b">
+      <path d="M186 128L216 171"></path><path d="M214 124L188 176"></path>
+    </g>
+    <path class="edge-stable" d="M103 149C133 126 150 126 178 149"></path>
+
+    <g class="budget-meter">
+      <rect x="61" y="240" width="158" height="22" rx="11"></rect>
+      <rect class="budget-meter__fill" x="63" y="242" width="83" height="18" rx="9"></rect>
+      <text x="140" y="255">{labels.budget}</text>
+    </g>
+
+    <text class="graph-equation" x="140" y="316">Gₜ = Gⁱⁿᵗᵉʳ ∪ Gₜⁱⁿᵗʳᵃ</text>
+    <text class="graph-note" x="140" y="346">{labels.note}</text>
+  </svg>
+</div>
+
+<style>
+  .hero-communication-graph {
+    width: 100%;
+    height: 100%;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .graph-frame {
+    fill: none;
+    stroke: #376b80;
+  }
+
+  .graph-title,
+  .graph-note {
+    fill: var(--mist);
+    font-family: var(--font-display);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .type-cluster > rect {
+    fill: #093b52;
+    stroke-dasharray: 4 4;
+  }
+
+  .type-cluster--a > rect,
+  .type-cluster--a circle {
+    stroke: #d8eff8;
+  }
+
+  .type-cluster--b > rect,
+  .type-cluster--b circle {
+    stroke: #ef3340;
+  }
+
+  .type-cluster circle {
+    fill: var(--navy-2);
+    stroke-width: 2;
+  }
+
+  .type-cluster > text:not(.node-label) {
+    fill: var(--mist);
+    font-family: var(--font-display);
+    font-size: 9px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+
+  .type-cluster--b > text:not(.node-label) {
+    fill: #ef9ba2;
+  }
+
+  .node-label {
+    fill: var(--cream);
+    font-family: var(--font-latin);
+    font-size: 8px;
+    text-anchor: middle;
+  }
+
+  .edge-group path,
+  .edge-stable {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .edge-group--a path {
+    stroke: var(--mist);
+    marker-end: url(#hero-arrow-blue);
+  }
+
+  .edge-group--b path {
+    stroke: #ef3340;
+    marker-end: url(#hero-arrow-red);
+  }
+
+  .edge-stable {
+    stroke: var(--cream);
+    stroke-width: 3;
+    marker-end: url(#hero-arrow-blue);
+  }
+
+  #hero-arrow-blue path {
+    fill: var(--mist);
+  }
+
+  #hero-arrow-red path {
+    fill: #ef3340;
+  }
+
+  .budget-meter > rect:first-child {
+    fill: #123d51;
+    stroke: var(--mist);
+  }
+
+  .budget-meter__fill {
+    fill: var(--mist);
+    opacity: 0.82;
+  }
+
+  .budget-meter text {
+    fill: var(--cream);
+    font-family: var(--font-display);
+    font-size: 8px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+
+  .graph-equation {
+    fill: var(--cream);
+    font-family: var(--font-latin);
+    font-size: 14px;
+    text-anchor: middle;
+  }
+
+  .graph-note {
+    text-anchor: middle;
+  }
+
+  .edge-group--a path:first-child,
+  .edge-group--b path:first-child {
+    animation: edge-pulse 3.4s ease-in-out infinite;
+  }
+
+  @keyframes edge-pulse {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .edge-group path { animation: none; }
+  }
+</style>
