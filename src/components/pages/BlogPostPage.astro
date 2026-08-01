@@ -1,0 +1,176 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { ArrowLeft, Clock } from 'lucide-astro';
+import type { Locale } from '../../i18n/config';
+import { alternateLocale, localeInfo, pathForLocale } from '../../i18n/config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface Props {
+  locale?: Locale;
+  post: CollectionEntry<'blog'>;
+}
+
+const { locale = 'zh-CN', post } = Astro.props;
+const { Content } = await render(post);
+const copy = locale === 'en'
+  ? {
+      titleSuffix: 'Liu Chuang',
+      back: 'Back to writing',
+      tags: 'Article tags',
+      asideHeading: 'ABOUT THIS BLOG',
+      asideText: 'Recording verifiable facts from research and engineering while preserving the boundaries that methods have not yet covered.',
+      asideLink: 'View the research overview',
+    }
+  : {
+      titleSuffix: '刘闯',
+      back: '返回文章列表',
+      tags: '文章标签',
+      asideHeading: '关于这个博客',
+      asideText: '记录研究和工程中的可验证事实，也保留方法尚未覆盖的边界。',
+      asideLink: '查看研究全貌',
+    };
+const postPath = `/blog/${post.data.translationKey}/`;
+const alternatePath = pathForLocale(postPath, alternateLocale(locale));
+const dateFormatter = new Intl.DateTimeFormat(localeInfo[locale].date, {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${post.data.title} | ${copy.titleSuffix}`}
+  description={post.data.description}
+  alternatePath={alternatePath}
+>
+  <article>
+    <header class="post-hero">
+      <div class="container post-hero__inner">
+        <a class="back-link" href={pathForLocale('/blog/', locale)}><ArrowLeft size={16} aria-hidden="true" /> {copy.back}</a>
+        <ul class="tag-list" aria-label={copy.tags}>
+          {post.data.tags.map((tag) => <li class="tag">{tag}</li>)}
+        </ul>
+        <h1>{post.data.title}</h1>
+        <p class="post-description">{post.data.description}</p>
+        <div class="post-meta">
+          <time datetime={post.data.published.toISOString()}>{dateFormatter.format(post.data.published)}</time>
+          <span><Clock size={15} aria-hidden="true" /> {post.data.readingTime}</span>
+        </div>
+      </div>
+    </header>
+    <div class="container article-layout">
+      <div class="prose"><Content /></div>
+      <aside>
+        <p class="eyebrow">{copy.asideHeading}</p>
+        <p>{copy.asideText}</p>
+        <a class="text-link" href={pathForLocale('/research/', locale)}>{copy.asideLink}</a>
+      </aside>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .post-hero {
+    padding: 72px 0 60px;
+    background: var(--navy);
+    color: var(--cream);
+  }
+
+  .post-hero__inner {
+    max-width: 960px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 36px;
+    color: var(--mist);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .post-hero .tag-list {
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    max-width: 900px;
+    margin-bottom: 22px;
+    color: var(--cream);
+    font-size: 48px;
+    font-weight: 800;
+  }
+
+  .post-description {
+    max-width: 780px;
+    margin-bottom: 25px;
+    color: #d4e1e5;
+    font-size: 18px;
+  }
+
+  .post-meta,
+  .post-meta span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .post-meta {
+    gap: 20px;
+    color: var(--mist);
+    font-family: var(--font-latin);
+    font-size: 12px;
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 780px) 240px;
+    gap: 72px;
+    align-items: start;
+    padding-top: 64px;
+    padding-bottom: 90px;
+  }
+
+  aside {
+    position: sticky;
+    top: 105px;
+    padding: 20px 0 20px 20px;
+    border-left: 3px solid var(--red);
+  }
+
+  aside p:not(.eyebrow) {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  aside .text-link {
+    font-size: 13px;
+  }
+
+  @media (max-width: 900px) {
+    .article-layout {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    aside {
+      position: static;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .post-hero {
+      padding: 54px 0 46px;
+    }
+
+    h1 {
+      font-size: 34px;
+    }
+
+    .post-description {
+      font-size: 16px;
+    }
+  }
+</style>

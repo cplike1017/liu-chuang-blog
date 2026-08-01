@@ -5,6 +5,8 @@ published: 2026-07-16
 tags: ["LangGraph", "LLM", "Observability"]
 featured: true
 readingTime: "5 分钟"
+lang: zh-CN
+translationKey: llm-fast-path
 ---
 
 在工作流中接入 LLM 很容易，决定“什么时候不调用 LLM”更难。确定性的确认、取消和结构化补全如果全部交给模型，不仅成本更高，也会引入原本不存在的随机性。

@@ -180,3 +180,17 @@ test('projects and about pages keep their interface language isolated', () => {
   assert.doesNotMatch(enProjects, /[\u4e00-\u9fff]/);
   assert.doesNotMatch(enAbout, /[\u4e00-\u9fff]/);
 });
+
+test('paired article frontmatter declares locale and a shared translation key', () => {
+  for (const slug of postSlugs) {
+    assert.equal(exists('src', 'content', 'blog', 'zh', `${slug}.md`), true, `Expected Chinese source for ${slug}`);
+    assert.equal(exists('src', 'content', 'blog', 'en', `${slug}.md`), true, `Expected English source for ${slug}`);
+    const zh = read('src', 'content', 'blog', 'zh', `${slug}.md`);
+    const en = read('src', 'content', 'blog', 'en', `${slug}.md`);
+
+    assertIncludes(zh, 'lang: zh-CN', `zh/${slug}.md`);
+    assertIncludes(en, 'lang: en', `en/${slug}.md`);
+    assertIncludes(zh, `translationKey: ${slug}`, `zh/${slug}.md`);
+    assertIncludes(en, `translationKey: ${slug}`, `en/${slug}.md`);
+  }
+});

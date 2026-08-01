@@ -5,6 +5,8 @@ published: 2026-07-18
 tags: ["AI Agent", "LangGraph", "State Management"]
 featured: true
 readingTime: "6 分钟"
+lang: zh-CN
+translationKey: agent-state-recovery
 ---
 
 一个 Agent Demo 往往只覆盖“收到输入，执行一次，返回结果”。进入多轮业务后，真正棘手的问题变成：用户回来时应该从哪里继续？工具调用中断后哪些状态仍然可信？分叉会话是否会污染原线程？

@@ -5,6 +5,8 @@ published: 2026-07-20
 tags: ["MARL", "DyComm-SAC", "Graph Attention"]
 featured: true
 readingTime: "7 分钟"
+lang: zh-CN
+translationKey: dynamic-communication
 ---
 
 在部分可观测环境中，单个智能体只能看到局部状态。通信的直觉很自然：把邻居的信息都传过来，策略就能得到更完整的判断依据。但全连接通信同时带来两个问题：一是冗余消息进入同一个聚合器，二是通信结构与当前任务状态无关。
