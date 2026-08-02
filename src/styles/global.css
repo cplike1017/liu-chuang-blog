@@ -305,6 +305,7 @@ h4 {
 }
 
 .prose {
+  min-width: 0;
   max-width: 780px;
   color: var(--ink);
   font-size: 17px;
@@ -460,6 +461,17 @@ h4 {
 
 .prose .math-display .katex-display {
   margin: 0;
+}
+
+.prose > .katex-display {
+  max-width: 100%;
+  margin: 26px 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-left: 4px solid var(--mist);
+  background: #eef3f4;
+  color: var(--navy);
 }
 
 .skip-link {

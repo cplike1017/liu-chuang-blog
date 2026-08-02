@@ -282,12 +282,16 @@ test('representative page pairs keep canonical, alternates, switches, dates, and
 test('wide article figures and both language controls declare responsive accessible behavior', () => {
   const css = read('src', 'styles', 'global.css');
   const header = read('src', 'components', 'SiteHeader.astro');
+  const hero = read('src', 'components', 'HeroCommunicationGraph.astro');
   const zhArticle = read('src', 'content', 'blog', 'zh', 'adaptive-budget-dynamic-communication.md');
   const enArticle = read('src', 'content', 'blog', 'en', 'adaptive-budget-dynamic-communication.md');
 
   assert.match(css, /\.prose figure\s*\{/);
   assert.match(css, /\.prose figcaption\s*\{/);
+  assert.match(css, /\.prose\s*\{[\s\S]*?min-width:\s*0;/);
+  assert.match(css, /\.prose > \.katex-display\s*\{[\s\S]*?overflow-x:\s*auto;/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(hero, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?animation:\s*none\s*!important;/);
   assert.equal(
     header.match(/aria-label=\{localeInfo\[locale\]\.switchAria\}/g)?.length,
     2,
