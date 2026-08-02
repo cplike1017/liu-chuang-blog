@@ -156,11 +156,19 @@ test('known interface labels do not leak between versions', () => {
 test('locale-aware chrome and font stacks are declared', () => {
   const layout = read('src/layouts/BaseLayout.astro');
   const css = read('src/styles/global.css');
+  const approvedChineseStack = '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif';
 
   assertIncludes(layout, 'hreflang', 'src/layouts/BaseLayout.astro');
   assertIncludes(css, 'Times New Roman', 'src/styles/global.css');
-  assertIncludes(css, 'SimSun', 'src/styles/global.css');
-  assertIncludes(css, 'SimHei', 'src/styles/global.css');
+
+  for (const variable of ['--font-zh-body', '--font-zh-display']) {
+    const declaration = css.match(new RegExp(`${variable}:\\s*([^;]+);`))?.[1];
+    assert.equal(declaration, approvedChineseStack, `Expected ${variable} to use the approved Chinese font stack`);
+  }
+
+  for (const retiredFont of ['SimSun', 'SimHei', 'Songti SC', 'Noto Serif CJK SC']) {
+    assertExcludes(css, retiredFont, 'src/styles/global.css');
+  }
 });
 
 test('homepages expose three method lines and paired switch targets', () => {

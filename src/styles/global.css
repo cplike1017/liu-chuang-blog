@@ -11,8 +11,8 @@
   --muted: #5f7079;
   --green: #3c7a57;
   --line: #c5d0d4;
-  --font-zh-body: "SimSun", "宋体", "Songti SC", "Noto Serif CJK SC", serif;
-  --font-zh-display: "SimHei", "黑体", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-zh-body: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  --font-zh-display: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
   --font-en: "Times New Roman", Times, serif;
   --font-sans: var(--font-zh-body);
   --font-display: var(--font-zh-display);
