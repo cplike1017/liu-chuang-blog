@@ -1,0 +1,605 @@
+---
+import { AlertTriangle, ArrowRight, CircleDot, GitBranch, Layers3 } from 'lucide-astro';
+import MathFormula from '../MathFormula.astro';
+import SectionHeading from '../SectionHeading.astro';
+import type { Locale } from '../../i18n/config';
+import { pathForLocale } from '../../i18n/config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'zh-CN' } = Astro.props;
+
+const copyByLocale = {
+  'zh-CN': {
+    title: '研究｜刘闯', description: '基于深度强化学习的多智能体协同决策研究：DyComm-SAC、H-DyComm-MAPPO 与 AB-DyComm。',
+    heroEyebrow: '硕士研究', heroTitle: '基于深度强化学习的多智能体协同决策方法研究',
+    heroLede: '核心问题：在部分可观测协作中，如何学习状态相关的通信图，同时抑制弱消息、控制拓扑抖动，并保留异构角色之间的可靠通路。',
+    heroAside: ['南京理工大学 · 数学', '研究方向：多智能体强化学习', '方法主线：DyComm-SAC / H-DyComm-MAPPO / AB-DyComm'],
+    problemEyebrow: '研究问题', problemTitle: '通信结构不是固定管道，而是策略的一部分',
+    problemDescription: '全连接并不天然等于信息充分。消息越多，冗余、噪声与角色错配也可能越严重。',
+    problems: [
+      ['弱消息干扰', '每个智能体接收全部邻居信息时，策略网络需要同时辨别任务相关消息与冗余观察。'],
+      ['拓扑随时间抖动', '逐时刻独立选边会导致邻居频繁变化，历史隐状态与当前消息之间缺少稳定对应。'],
+      ['异构角色通路丢失', '同类信息通常更冗余，跨类型信息却承担互补职责；统一稀疏化可能误删关键链路。'],
+    ],
+    dycommEyebrow: '方法一 · 同质场景', dycommTitle: 'DyComm-SAC：接收端稀疏选边与时间平滑',
+    dycommDescription: '用状态条件关系得分生成有向通信图，在每个接收端保留 Top-k 发送者，再通过 GAT 与 GRU 聚合消息。',
+    dycommFigureAria: '打开 DyComm-SAC 框架原图', dycommFigureAlt: 'DyComm-SAC 的动态图生成器、Actor 与 Critic 框架',
+    dycommFigureCaption: '论文当前版本中的 DyComm-SAC 框架：动态图生成器向 Actor 与 Critic 提供稀疏邻接矩阵。',
+    equationsAria: 'DyComm-SAC 核心公式', equationLabels: ['关系得分', '接收端选边', '时间平滑', '联合目标'],
+    pathTitle: '一条完整的信息路径',
+    pathSteps: ['局部观测编码为节点状态，计算发送者到接收者的有向相关性。', 'Gumbel 扰动增强结构探索，按接收端执行 Top-k 选择。', '选中消息经注意力加权后进入 GRU，保留部分可观测环境中的历史依赖。', '策略与双 Q Critic 采用集中训练、分散执行；执行阶段只依赖局部信息和可达消息。'],
+    complexity: '复杂度', activeEdges: '固定 k 时，活跃边与下游聚合规模。', scoringCost: '若仍对所有智能体对进行关系评分，评分阶段保持二次复杂度。',
+    evidenceEyebrow: 'DyComm-SAC · 证据', evidenceTitle: '三个 MPE 任务与三档 Traffic Junction',
+    evidenceDescription: '结果用于说明当前论文快照中的相对表现，不把结构边数直接等同于真实网络字节、延迟或能耗。',
+    mpeFigureAria: '打开 MPE 学习曲线原图', mpeFigureAlt: 'DyComm-SAC 在三个 MPE 任务上的学习曲线',
+    resultNotes: ['较次优记录均值高 16.16', '较次优记录均值高 7.21', '较次优记录均值高 1.71'],
+    trafficLabel: 'Traffic Junction 成功率',
+    hdycommEyebrow: '方法二 · 异构场景', hdycommTitle: 'H-DyComm-MAPPO：组间保底，组内动态选择',
+    hdycommDescription: '将类型先验显式写入通信结构：跨类型边保持稳定，同类型候选集合内部按状态执行 Top-k。',
+    hdycommFigureAria: '打开 H-DyComm-MAPPO 总体框架原图', hdycommFigureAlt: 'H-DyComm-MAPPO 的分层通信、分散 Actor 与集中式 MAPPO 训练框架',
+    hdycommFigureCaption: 'H-DyComm-MAPPO 的总体框架。实线构成分散执行路径；虚线仅在集中训练阶段使用。组间稳定边与组内动态边经存活掩码融合后输入图注意力 Actor。',
+    smacFigureAria: '打开 SMAC 学习曲线原图', smacFigureAlt: 'H-DyComm-MAPPO 在八个 SMAC 地图上的学习曲线',
+    smacFigureCaption: '8 个 SMAC 地图，每图 1000 万环境步，3 个随机种子。曲线来自论文当前快照。',
+    smacMetrics: [['7/8', '地图上为最优或并列最优均值'], ['8/8', '均高于实现的 MAPPO 基线'], ['+14.9 pp', '3s5z_vs_3s6z：78.0% vs 63.1%'], ['+9.3 pp', '3s5z：97.4% vs 88.1%']],
+    boundaryEyebrow: '证据边界', boundaryTitle: '知道结果能说明什么，也知道它不能说明什么',
+    boundaries: [['结构效率不等于系统效率。', '活跃边减少不能直接推出字节、延迟或能耗下降。'], ['组间边仍可能达到', 'H-DyComm 的总通信复杂度不能被概括为线性。'], ['当前 SMAC 仅 3 个种子。', '未进行显著性检验，不声称普遍因果结论。'], ['硬 Top-k 的成员关系不可直接微分。', '当前公式只保证选中边连续权重上的分段可导路径。']],
+    articleCta: '阅读方法拆解',
+  },
+  en: {
+    title: 'Research | Liu Chuang', description: 'Multi-agent decision-making with deep reinforcement learning: DyComm-SAC, H-DyComm-MAPPO, and AB-DyComm.',
+    heroEyebrow: 'MASTER’S RESEARCH', heroTitle: 'Deep Reinforcement Learning Methods for Cooperative Multi-Agent Decision-Making',
+    heroLede: 'Core question: how can agents learn state-conditioned communication graphs that suppress weak messages, control topology churn, and preserve reliable paths between heterogeneous roles?',
+    heroAside: ['Nanjing University of Science and Technology · Mathematics', 'Focus: Multi-Agent Reinforcement Learning', 'Methods: DyComm-SAC / H-DyComm-MAPPO / AB-DyComm'],
+    problemEyebrow: 'RESEARCH QUESTION', problemTitle: 'Communication structure is part of the policy, not a fixed pipe',
+    problemDescription: 'Full connectivity does not guarantee useful information. More messages can also mean more redundancy, noise, and role mismatch.',
+    problems: [
+      ['Weak-message interference', 'When every agent receives every neighbour, the policy must separate task-relevant messages from redundant observations.'],
+      ['Temporal topology churn', 'Independent edge selection at every step can repeatedly change neighbours and break alignment with recurrent history.'],
+      ['Lost heterogeneous paths', 'Same-type information is often redundant, while cross-type messages carry complementary roles; uniform sparsification can remove critical links.'],
+    ],
+    dycommEyebrow: 'METHOD 1 · HOMOGENEOUS', dycommTitle: 'DyComm-SAC: Receiver-Side Sparse Selection and Temporal Smoothing',
+    dycommDescription: 'State-conditioned relation scores form a directed graph, each receiver keeps its Top-k senders, and GAT with GRU aggregates the selected messages.',
+    dycommFigureAria: 'Open the full DyComm-SAC framework figure', dycommFigureAlt: 'DyComm-SAC dynamic graph generator, Actor, and Critic framework',
+    dycommFigureCaption: 'The current DyComm-SAC framework: the dynamic graph generator supplies sparse adjacency to the Actor and Critic.',
+    equationsAria: 'Core DyComm-SAC equations', equationLabels: ['Relation score', 'Receiver selection', 'Temporal smoothing', 'Joint objective'],
+    pathTitle: 'A complete information path',
+    pathSteps: ['Encode local observations as node states and score directed sender-to-receiver relevance.', 'Use Gumbel perturbations for structural exploration and apply Top-k per receiver.', 'Attention-weight selected messages before the GRU to retain history under partial observability.', 'Train the policy and twin-Q critics centrally; execution uses only local information and reachable messages.'],
+    complexity: 'COMPLEXITY', activeEdges: 'Active edges and downstream aggregation for fixed k.', scoringCost: 'If all ordered agent pairs are still scored, relation scoring remains quadratic.',
+    evidenceEyebrow: 'DYCOMM-SAC · EVIDENCE', evidenceTitle: 'Three MPE Tasks and Three Traffic Junction Scales',
+    evidenceDescription: 'These results describe relative performance in the current thesis snapshot; structural edge count is not equated with network bytes, latency, or energy.',
+    mpeFigureAria: 'Open the full MPE learning curves', mpeFigureAlt: 'DyComm-SAC learning curves on three MPE tasks',
+    resultNotes: ['16.16 above the next-best recorded mean', '7.21 above the next-best recorded mean', '1.71 above the next-best recorded mean'],
+    trafficLabel: 'Traffic Junction success',
+    hdycommEyebrow: 'METHOD 2 · HETEROGENEOUS', hdycommTitle: 'H-DyComm-MAPPO: Stable Between Types, Dynamic Within Types',
+    hdycommDescription: 'Type priors are explicit in the graph: cross-type edges remain stable, while same-type candidates are selected by state-conditioned Top-k.',
+    hdycommFigureAria: 'Open the full H-DyComm-MAPPO framework figure', hdycommFigureAlt: 'Hierarchical communication, decentralised Actor, and centralised MAPPO training in H-DyComm-MAPPO',
+    hdycommFigureCaption: 'Overall H-DyComm-MAPPO framework. Solid paths form decentralised execution; dashed paths are used only during centralised training. Stable inter-type and dynamic intra-type edges are masked by agent survival before graph-attention aggregation.',
+    smacFigureAria: 'Open the full SMAC learning curves', smacFigureAlt: 'H-DyComm-MAPPO learning curves on eight SMAC maps',
+    smacFigureCaption: 'Eight SMAC maps, 10 million environment steps per map, and three random seeds. Curves come from the current thesis snapshot.',
+    smacMetrics: [['7/8', 'Maps with the best or joint-best mean'], ['8/8', 'Above the implemented MAPPO baseline'], ['+14.9 pp', '3s5z_vs_3s6z: 78.0% vs 63.1%'], ['+9.3 pp', '3s5z: 97.4% vs 88.1%']],
+    boundaryEyebrow: 'EVIDENCE BOUNDARIES', boundaryTitle: 'State what the results support—and what they do not',
+    boundaries: [['Structural efficiency is not system efficiency.', 'Fewer active edges do not directly prove lower bytes, latency, or energy.'], ['Inter-type edges can still scale as', 'H-DyComm’s total communication complexity is not generally linear.'], ['Current SMAC results use three seeds.', 'No significance test is reported, so no universal causal claim is made.'], ['Hard Top-k membership is not directly differentiable.', 'The current objective gives piecewise gradients only through continuous weights on selected edges.']],
+    articleCta: 'Read the method breakdown',
+  },
+} as const;
+
+const copy = copyByLocale[locale];
+
+const dycommEquations = [
+  {
+    label: copy.equationLabels[0],
+    expression: String.raw`e_t^{ij} = f_{\mathrm{score}}\!\left(h_t^i, h_t^j\right)`,
+  },
+  {
+    label: copy.equationLabels[1],
+    expression: String.raw`G_t^{ij} = \mathbb{1}\!\left[j \in \operatorname{TopK}_i(e_t)\right]`,
+  },
+  {
+    label: copy.equationLabels[2],
+    expression: String.raw`\mathcal{L}_{\mathrm{smooth}} = \lambda \left\lVert G_t - G_{t-1}\right\rVert_F^2`,
+  },
+  {
+    label: copy.equationLabels[3],
+    expression: String.raw`\mathcal{L} = \mathcal{L}_{\mathrm{SAC}} + \mathcal{L}_{\mathrm{smooth}}`,
+  },
+];
+---
+
+<BaseLayout locale={locale} title={copy.title} description={copy.description}>
+  <section class="page-hero research-hero">
+    <div class="container page-hero__inner">
+      <div>
+        <p class="eyebrow">{copy.heroEyebrow}</p>
+        <h1>{copy.heroTitle}</h1>
+        <p class="lede">{copy.heroLede}</p>
+      </div>
+      <div class="page-hero__aside">
+        <strong>{copy.heroAside[0]}</strong><br />
+        {copy.heroAside[1]}<br />
+        {copy.heroAside[2]}
+      </div>
+    </div>
+  </section>
+
+  <section class="section problem-section">
+    <div class="container">
+      <SectionHeading
+        eyebrow={copy.problemEyebrow}
+        title={copy.problemTitle}
+        description={copy.problemDescription}
+      />
+      <div class="problem-grid">
+        <article>
+          <CircleDot size={28} aria-hidden="true" />
+          <span>01</span>
+          <h3>{copy.problems[0][0]}</h3>
+          <p>{copy.problems[0][1]}</p>
+        </article>
+        <article>
+          <GitBranch size={28} aria-hidden="true" />
+          <span>02</span>
+          <h3>{copy.problems[1][0]}</h3>
+          <p>{copy.problems[1][1]}</p>
+        </article>
+        <article>
+          <Layers3 size={28} aria-hidden="true" />
+          <span>03</span>
+          <h3>{copy.problems[2][0]}</h3>
+          <p>{copy.problems[2][1]}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--cream" id="dycomm-sac">
+    <div class="container">
+      <SectionHeading
+        eyebrow={copy.dycommEyebrow}
+        title={copy.dycommTitle}
+        description={copy.dycommDescription}
+      />
+      <figure class="framework-figure">
+        <a class="figure-link" href="/images/research/dycomm-framework.png" target="_blank" rel="noreferrer" aria-label={copy.dycommFigureAria}>
+          <img src="/images/research/dycomm-framework.png" alt={copy.dycommFigureAlt} width="4443" height="2148" loading="lazy" />
+        </a>
+        <figcaption>{copy.dycommFigureCaption}</figcaption>
+      </figure>
+      <div class="formula-grid" aria-label={copy.equationsAria}>
+        {dycommEquations.map((equation) => (
+          <div>
+            <span>{equation.label}</span>
+            <MathFormula expression={equation.expression} />
+          </div>
+        ))}
+      </div>
+      <div class="method-details">
+        <div>
+          <h3>{copy.pathTitle}</h3>
+          <ol>
+            {copy.pathSteps.map((step) => <li>{step}</li>)}
+          </ol>
+        </div>
+        <aside>
+          <p class="eyebrow">{copy.complexity}</p>
+          <strong><MathFormula expression={String.raw`O(Nk)`} /></strong>
+          <p>{copy.activeEdges}</p>
+          <hr />
+          <strong><MathFormula expression={String.raw`\Theta(N^2)`} /></strong>
+          <p>{copy.scoringCost}</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section evidence-section">
+    <div class="container">
+      <SectionHeading
+        eyebrow={copy.evidenceEyebrow}
+        title={copy.evidenceTitle}
+        description={copy.evidenceDescription}
+      />
+      <figure class="curve-figure">
+        <a class="figure-link" href="/images/research/mpe-curves.png" target="_blank" rel="noreferrer" aria-label={copy.mpeFigureAria}>
+          <img src="/images/research/mpe-curves.png" alt={copy.mpeFigureAlt} width="2807" height="633" loading="lazy" />
+        </a>
+      </figure>
+      <div class="result-grid">
+        <div><span>MPE · spread</span><strong>-72.18 ± 4.57</strong><p>{copy.resultNotes[0]}</p></div>
+        <div><span>MPE · regular polygon</span><strong>-26.91 ± 0.22</strong><p>{copy.resultNotes[1]}</p></div>
+        <div><span>MPE · pursuit</span><strong>35.76 ± 1.19</strong><p>{copy.resultNotes[2]}</p></div>
+        <div class="traffic-result"><span>{copy.trafficLabel}</span><strong>96.40 / 95.24 / 94.56%</strong><p>Small / Medium / Large</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--navy" id="h-dycomm-mappo">
+    <div class="container">
+      <SectionHeading
+        eyebrow={copy.hdycommEyebrow}
+        title={copy.hdycommTitle}
+        description={copy.hdycommDescription}
+      />
+      <figure class="framework-figure framework-figure--wide">
+        <a class="figure-link" href="/images/research/hdycomm-mappo-framework.svg" target="_blank" rel="noreferrer" aria-label={copy.hdycommFigureAria}>
+          <img src="/images/research/hdycomm-mappo-framework.svg" alt={copy.hdycommFigureAlt} width="1920" height="1080" loading="lazy" />
+        </a>
+        <figcaption>{copy.hdycommFigureCaption}</figcaption>
+      </figure>
+      <figure class="smac-figure">
+        <a class="figure-link" href="/images/research/smac-curves.png" target="_blank" rel="noreferrer" aria-label={copy.smacFigureAria}>
+          <img src="/images/research/smac-curves.png" alt={copy.smacFigureAlt} width="4763" height="2193" loading="lazy" />
+        </a>
+        <figcaption>{copy.smacFigureCaption}</figcaption>
+      </figure>
+      <div class="smac-metrics">
+        {copy.smacMetrics.map(([value, label]) => <div><strong>{value}</strong><span>{label}</span></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section boundary-section">
+    <div class="container boundary-layout">
+      <div>
+        <p class="eyebrow">{copy.boundaryEyebrow}</p>
+        <h2>{copy.boundaryTitle}</h2>
+      </div>
+      <div class="boundary-list">
+        <div><AlertTriangle size={21} aria-hidden="true" /><p><strong>{copy.boundaries[0][0]}</strong> {copy.boundaries[0][1]}</p></div>
+        <div><AlertTriangle size={21} aria-hidden="true" /><p><strong>{copy.boundaries[1][0]} <MathFormula expression={String.raw`\Theta(N^2)`} />。</strong> {copy.boundaries[1][1]}</p></div>
+        <div><AlertTriangle size={21} aria-hidden="true" /><p><strong>{copy.boundaries[2][0]}</strong> {copy.boundaries[2][1]}</p></div>
+        <div><AlertTriangle size={21} aria-hidden="true" /><p><strong>{copy.boundaries[3][0]}</strong> {copy.boundaries[3][1]}</p></div>
+      </div>
+      <a class="button" href={pathForLocale('/blog/dynamic-communication/', locale)}>{copy.articleCta} <ArrowRight size={17} aria-hidden="true" /></a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .research-hero h1 {
+    font-size: 44px;
+  }
+
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-block: 1px solid var(--line);
+  }
+
+  .problem-grid article {
+    padding: 28px 30px;
+    border-right: 1px solid var(--line);
+  }
+
+  .problem-grid article:last-child {
+    border-right: 0;
+  }
+
+  .problem-grid svg {
+    margin-bottom: 22px;
+    color: var(--mist);
+  }
+
+  .problem-grid span {
+    display: block;
+    color: var(--red);
+    font-family: var(--font-latin);
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .problem-grid h3 {
+    margin: 7px 0 10px;
+    color: var(--navy);
+    font-size: 20px;
+  }
+
+  .problem-grid p {
+    margin-bottom: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .framework-figure,
+  .curve-figure,
+  .smac-figure {
+    margin: 0;
+  }
+
+  .figure-link {
+    display: block;
+    cursor: zoom-in;
+  }
+
+  .framework-figure img,
+  .curve-figure img,
+  .smac-figure img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    background: var(--white);
+    object-fit: contain;
+  }
+
+  figcaption {
+    margin-top: 9px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .formula-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 32px;
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+
+  .formula-grid div {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 14px;
+    align-items: center;
+    min-height: 74px;
+    padding: 13px 18px;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .formula-grid span {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 750;
+  }
+
+  .formula-grid :global(.math-formula) {
+    width: 100%;
+    color: var(--navy);
+    font-size: 15px;
+  }
+
+  .method-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 56px;
+    margin-top: 46px;
+    align-items: start;
+  }
+
+  .method-details h3 {
+    margin-bottom: 17px;
+    color: var(--navy);
+    font-size: 24px;
+  }
+
+  .method-details ol {
+    margin: 0;
+    padding-left: 22px;
+    color: var(--muted);
+  }
+
+  .method-details li {
+    margin-bottom: 10px;
+    padding-left: 8px;
+  }
+
+  .method-details aside {
+    padding-left: 22px;
+    border-left: 4px solid var(--red);
+  }
+
+  .method-details aside strong {
+    display: block;
+    color: var(--navy);
+    font-family: var(--font-latin);
+    font-size: 30px;
+  }
+
+  .method-details aside p:not(.eyebrow) {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 30px;
+    border-block: 1px solid var(--line);
+  }
+
+  .result-grid > div {
+    padding: 22px 20px;
+    border-right: 1px solid var(--line);
+  }
+
+  .result-grid > div:nth-child(3) {
+    border-right: 0;
+  }
+
+  .result-grid .traffic-result {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 190px 1fr 190px;
+    align-items: center;
+    border-top: 1px solid var(--line);
+    border-right: 0;
+    background: var(--cream);
+  }
+
+  .result-grid span {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .result-grid strong {
+    display: block;
+    margin: 5px 0;
+    color: var(--red);
+    font-family: var(--font-latin);
+    font-size: 23px;
+  }
+
+  .result-grid p {
+    margin-bottom: 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .framework-figure--wide {
+    margin-bottom: 50px;
+  }
+
+  .section--navy .framework-figure--wide img {
+    border-color: #365d70;
+  }
+
+  .section--navy .framework-figure--wide figcaption {
+    color: #a9bec7;
+  }
+
+  .smac-figure img {
+    border-color: #365d70;
+  }
+
+  .smac-figure figcaption {
+    color: #a9bec7;
+  }
+
+  .smac-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 28px;
+    border-block: 1px solid #365d70;
+  }
+
+  .smac-metrics div {
+    padding: 21px 18px;
+    border-right: 1px solid #365d70;
+  }
+
+  .smac-metrics div:last-child {
+    border-right: 0;
+  }
+
+  .smac-metrics strong {
+    display: block;
+    color: var(--red);
+    font-family: var(--font-latin);
+    font-size: 25px;
+  }
+
+  .smac-metrics span {
+    color: #d4e1e5;
+    font-size: 12px;
+  }
+
+  .boundary-section {
+    background: var(--paper);
+  }
+
+  .boundary-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.4fr) minmax(0, 0.6fr);
+    gap: 58px;
+    align-items: start;
+  }
+
+  .boundary-layout h2 {
+    color: var(--navy);
+    font-size: 35px;
+  }
+
+  .boundary-list {
+    border-top: 3px solid var(--navy);
+  }
+
+  .boundary-list > div {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 12px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .boundary-list svg {
+    margin-top: 3px;
+    color: var(--red);
+  }
+
+  .boundary-list p {
+    margin-bottom: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .boundary-list strong {
+    color: var(--navy);
+  }
+
+  .boundary-layout .button {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  @media (max-width: 900px) {
+    .problem-grid,
+    .boundary-layout,
+    .method-details {
+      grid-template-columns: 1fr;
+    }
+
+    .problem-grid article {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .formula-grid,
+    .result-grid,
+    .smac-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .result-grid > div:nth-child(2) {
+      border-right: 0;
+    }
+
+    .result-grid .traffic-result {
+      grid-template-columns: 1fr;
+    }
+
+    .smac-metrics div:nth-child(2) {
+      border-right: 0;
+    }
+
+    .boundary-layout .button {
+      grid-column: 1;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .research-hero h1 {
+      font-size: 32px;
+    }
+
+    .formula-grid,
+    .result-grid,
+    .smac-metrics {
+      grid-template-columns: 1fr;
+    }
+
+    .formula-grid div {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+
+    .result-grid > div,
+    .smac-metrics div {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+  }
+</style>

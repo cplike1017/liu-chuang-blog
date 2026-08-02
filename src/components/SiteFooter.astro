@@ -1,25 +1,34 @@
 ---
 import { ArrowUpRight, Mail, MapPin } from 'lucide-astro';
+import type { Locale } from '../i18n/config';
+import { pathForLocale, ui } from '../i18n/config';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'zh-CN' } = Astro.props;
+const copy = ui[locale];
 ---
 
 <footer class="site-footer">
   <div class="container footer-grid">
     <div>
-      <p class="footer-name">刘闯</p>
-      <p class="footer-intro">数学硕士在读，关注多智能体协同决策、AI Agent 执行机制与大模型应用工程。</p>
+      <p class="footer-name">{copy.brand}</p>
+      <p class="footer-intro">{copy.footerIntro}</p>
     </div>
     <div class="footer-contact">
-      <span><MapPin size={16} aria-hidden="true" /> 南京</span>
+      <span><MapPin size={16} aria-hidden="true" /> {copy.location}</span>
       <a href="mailto:15837768931@163.com"><Mail size={16} aria-hidden="true" /> 15837768931@163.com</a>
     </div>
     <div class="footer-links">
-      <a href="/research/">研究工作 <ArrowUpRight size={15} aria-hidden="true" /></a>
-      <a href="/blog/">技术文章 <ArrowUpRight size={15} aria-hidden="true" /></a>
+      <a href={pathForLocale('/research/', locale)}>{copy.researchWork} <ArrowUpRight size={15} aria-hidden="true" /></a>
+      <a href={pathForLocale('/blog/', locale)}>{copy.technicalWriting} <ArrowUpRight size={15} aria-hidden="true" /></a>
     </div>
   </div>
   <div class="container footer-bottom">
     <span>© {new Date().getFullYear()} Liu Chuang</span>
-    <span>Built with Astro</span>
+    <span>{copy.builtWith}</span>
   </div>
 </footer>
 

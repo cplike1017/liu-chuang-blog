@@ -5,6 +5,8 @@ published: 2026-08-01
 tags: ["Transformer", "ViT", "CLIP", "LLaVA", "BLIP-2", "Q-Former"]
 featured: false
 readingTime: "8 分钟"
+lang: zh-CN
+translationKey: multimodal-model-architecture
 ---
 
 ## 摘要

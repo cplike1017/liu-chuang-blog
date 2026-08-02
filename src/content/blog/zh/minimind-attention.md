@@ -5,6 +5,8 @@ published: 2026-07-14
 tags: ["MiniMind", "Attention", "PyTorch"]
 featured: false
 readingTime: "6 分钟"
+lang: zh-CN
+translationKey: minimind-attention
 ---
 
 在 MiniMind 的默认 dense 配置中，模型使用 8 层 Transformer、768 隐藏维、8 个 Query Head 和 4 个 KV Head。注意力扩展需要保留现有的 Q/K/V 投影、RoPE、GQA 张量布局和 causal LM 接口，否则很难与训练和推理链路兼容。
